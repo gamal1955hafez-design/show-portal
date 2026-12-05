@@ -1,0 +1,32 @@
+:root{--navy:#14234a;--navy2:#0c1530;--gold:#b8892e;--gold2:#e3b85a;--bg:#f6f3ec;--ink:#1d2433}
+*{box-sizing:border-box}
+body{margin:0;font-family:Cairo,Tahoma,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.9;font-size:17px;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;border-bottom:3px solid var(--gold);padding:14px 16px;text-align:center}
+header b{color:var(--gold2);font-size:18px;display:block}
+header span{font-size:14px;opacity:.9}
+main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:22px 14px 40px}
+.card{background:#fff;border-radius:14px;box-shadow:0 4px 18px #0002;border-top:4px solid var(--gold);padding:22px 20px;margin-bottom:16px}
+h1,h2{color:var(--navy);margin:0 0 8px}
+label{font-weight:700;color:var(--navy);display:block;margin:10px 0 4px}
+input[type=text],input[type=password]{width:100%;padding:11px 12px;border:1px solid #c7cedb;border-radius:9px;font:inherit}
+button.btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:11px 22px;font:inherit;font-weight:700;cursor:pointer;margin-top:14px}
+button.btn.gold{background:var(--gold);color:#fff}
+button.btn.lite{background:#eef1f6;color:var(--navy);border:1px solid #c7cedb}
+button.btn:disabled{opacity:.5;cursor:not-allowed}
+.msg{margin-top:10px;font-size:15px;color:#a02020}
+.ok{color:#1a6b3c}
+footer{text-align:center;padding:14px;font-size:14px;color:#5b6473;border-top:1px solid #e1dccb}
+.q{border-bottom:1px solid #eceff5;padding:12px 0}
+.q .stem{font-weight:700;color:var(--navy)}
+.opt{display:block;padding:6px 10px;margin:4px 0;border:1px solid #d6dce8;border-radius:9px;cursor:pointer;background:#fafbfd}
+.opt input{margin-left:8px}
+.opt.sel{border-color:var(--gold);background:#fbf3df}
+.opt.right{border-color:#1a6b3c;background:#e6f4ec}
+.opt.wrong{border-color:#a02020;background:#fbeaea}
+.expl{font-size:15px;color:#4a5260;background:#f5f2e9;border-radius:8px;padding:6px 10px;margin-top:6px}
+.timer{position:sticky;top:0;background:#fff;border:1px solid var(--gold);border-radius:10px;padding:6px 12px;margin-bottom:12px;display:flex;justify-content:space-between;z-index:5;font-weight:700;color:var(--navy)}
+.big{font-size:46px;font-weight:900;color:var(--gold);text-align:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border:1px solid #d6dce8;padding:6px 8px;text-align:right}
+th{background:#eceff6;color:var(--navy)}
+.wide{max-width:1100px}
