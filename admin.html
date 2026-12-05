@@ -35,7 +35,7 @@ function show(){
 function draw(){
   var q=(document.getElementById('q')||{value:''}).value.trim().toLowerCase(),h='';
   rows.forEach(function(r,i){if(q&&r.name.toLowerCase().indexOf(q)<0)return;
-    h+='<tr><td>'+arn(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+fmt(r.entered_at)+'</td><td>'+fmt(r.last_seen)+'</td><td>'+arn(r.visits)+'</td><td>'+(r.score==null?'لم تؤدِّ':arn(r.score)+' / '+arn(r.total))+'</td><td>'+fmt(r.taken_at)+'</td><td>'+(r.score==null?'':'<button class="btn lite" style="margin:0;padding:3px 10px" onclick="reset(\''+r.id+'\')">إعادة المحاولة</button>')+'</td></tr>'});
+    h+='<tr><td>'+arn(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+fmt(r.entered_at)+'</td><td>'+fmt(r.last_seen)+'</td><td>'+arn(r.visits)+'</td><td>'+(r.score==null?'لم تؤدِّ':arn(r.score)+' من '+arn(r.total))+'</td><td>'+fmt(r.taken_at)+'</td><td>'+(r.score==null?'':'<button class="btn lite" style="margin:0;padding:3px 10px" onclick="reset(\''+r.id+'\')">إعادة المحاولة</button>')+'</td></tr>'});
   document.getElementById('tb').innerHTML=h||'<tr><td colspan="8">لا توجد بيانات بعد.</td></tr>';
 }
 function reset(id){if(!confirm('سيُحذف الدرجة المسجلة ويُسمح للطالبة بمحاولة جديدة. متأكدة؟'))return;rpc('admin_reset_mark',{p_pass:pw,p_student:id}).then(load)}

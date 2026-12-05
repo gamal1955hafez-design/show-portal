@@ -73,10 +73,10 @@ function submit(){
   }).catch(function(e){done=false;if(b)b.disabled=false;var m=document.getElementById('m');
     if(/already/.test(e.message)){start()}else if(m)m.textContent='تعذر حفظ الدرجة. تأكدي من الاتصال ثم اضغطي تسليم مرة أخرى.';});
 }
-function showDone(s,t){app.innerHTML='<div class="card"><h1>تم تسليم الامتحان</h1><p>'+esc(sname)+'</p><div class="big">'+arn(s)+' / '+arn(t)+'</div><p style="text-align:center">تم تسجيل درجتك.</p></div>'}
+function showDone(s,t){app.innerHTML='<div class="card"><h1>تم تسليم الامتحان</h1><p>'+esc(sname)+'</p><div class="big">'+arn(s)+' من '+arn(t)+'</div><p style="text-align:center">تم تسجيل درجتك.</p></div>'}
 function showResult(r){
   var key={};r.review.forEach(function(x){key[x.id]=x});
-  var h='<div class="card"><h1>تم تسجيل درجتك</h1><div class="big">'+arn(r.score)+' / '+arn(r.total)+'</div></div><div class="card"><h2>مراجعة الإجابات</h2>';
+  var h='<div class="card"><h1>تم تسجيل درجتك</h1><div class="big">'+arn(r.score)+' من '+arn(r.total)+'</div></div><div class="card"><h2>مراجعة الإجابات</h2>';
   exam.forEach(function(q,i){var k=key[q.id]||{},ok=-1;q.orig.forEach(function(o,p){if(o===k.a)ok=p});
     h+='<div class="q"><div class="stem">'+arn(i+1)+') '+esc(q.q)+'</div>';
     q.o.forEach(function(o,j){var c='opt';if(j===ok)c+=' right';else if(ans[q.id]===j)c+=' wrong';h+='<div class="'+c+'">'+(q.k==='mc'?L[j]+') ':'')+esc(o)+'</div>'});
