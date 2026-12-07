@@ -1,0 +1,23 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>اختبارات الوحدات | تنظيم العروض التخصصية</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><style>.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.unit{margin:0!important}.unit small{display:block;font-size:12px;font-weight:400}.unit.done{background:#1a6b3c}.unit.started{background:#b8892e}.grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.gcard{border:1px solid #d6dce8;border-radius:12px;padding:12px;background:#fafbfd}.gcard b{display:block;color:#14234a;margin-bottom:2px}.gcard small{display:block;color:#4a5260;margin-bottom:10px;font-size:13px}.gcard button{margin-top:0}.gcard.done{border-color:#1a6b3c;background:#eef7f1}.gcard.started{border-color:#b8892e;background:#fdf6e6}</style></head><body><header><b>اختبارات الوحدات</b><span>تنظيم العروض التخصصية</span></header><main class="wide"><div class="card"><h1>اختاري الوحدة</h1><p>لكل وحدة اختبار من عشرة أسئلة، ولكل وحدة محاولة واحدة. بعد التسليم تظهر الدرجة فقط.</p><div id="notice" class="msg"></div><div id="units" class="grid">جارٍ التحميل...</div></div><div class="card"><h2>الامتحانات الشاملة (كل خمس وحدات)</h2><p>بعد اختبارات الوحدات، لكل مجموعة من خمس وحدات امتحان شامل: خمسون سؤالًا للمجموعات الخمس الأولى، وثلاثون للمجموعة الأخيرة (الوحدات ٢٦–٢٨). لكل مجموعة محاولة واحدة.</p><div id="groups" class="grp"></div></div></main><footer>أ.د. إيمان جمال حافظ</footer><script src="common.js"></script><script>
+var sid=localStorage.getItem('sid'),wrap=document.getElementById('units'),gwrap=document.getElementById('groups'),msg=document.getElementById('notice');
+function grpLabel(g){return g<6?('الوحدات '+arn((g-1)*5+1)+'–'+arn(g*5)):'الوحدات ٢٦–٢٨'}
+function grpCount(g){return g<6?50:30}
+function show(){
+  if(!sid){
+    wrap.innerHTML='<form id="regForm"><label for="nm">الاسم الثلاثي</label><input id="nm" type="text" maxlength="120" autocomplete="name"><button class="btn" id="reg" type="submit">تسجيل الدخول للاختبارات</button><div id="regMsg" class="msg"></div></form>';
+    document.getElementById('regForm').onsubmit=function(e){e.preventDefault();var v=document.getElementById('nm').value.trim().replace(/\s+/g,' ');if(v.split(' ').length<2||v.length<5){document.getElementById('regMsg').textContent='اكتبي الاسم كاملًا.';return}var b=document.getElementById('reg');b.disabled=true;rpc('register',{p_name:v,p_seat:null}).then(function(id){sid=id;localStorage.setItem('sid',id);localStorage.setItem('sname',v);show()}).catch(function(){document.getElementById('regMsg').textContent='تعذر الاتصال. حاولي مرة أخرى.';b.disabled=false})};
+    gwrap.innerHTML='';
+    return;
+  }
+  Promise.all([rpc('student_unit_status',{p_student:sid}),rpc('student_group_status',{p_student:sid})]).then(function(res){
+    var rows=res[0]||[],grows=res[1]||[],by={},gby={};
+    rows.forEach(function(r){by[r.unit_no]=r});
+    grows.forEach(function(r){gby[r.group_no]=r});
+    wrap.innerHTML='';
+    for(var u=1;u<=28;u++){var r=by[u],b=document.createElement('button');b.className='btn unit'+(r&&r.status==='submitted'?' done':r&&r.status==='started'?' started':'');b.innerHTML='الوحدة '+arn(u)+(r&&r.status==='submitted'?'<small>تم التسليم · '+arn(r.score)+' من '+arn(r.total)+'</small>':r&&r.status==='started'?'<small>بدأت ولم تُسلَّم</small>':'<small>لم تدخلي بعد</small>');b.dataset.u=u;b.addEventListener('click',function(){location.href='unit.html?u='+this.dataset.u});wrap.appendChild(b)}
+    gwrap.innerHTML='';
+    for(var g=1;g<=6;g++){(function(gn){var r=gby[gn],d=document.createElement('div');d.className='gcard'+(r&&r.status==='submitted'?' done':r&&r.status==='started'?' started':'');var st=r&&r.status==='submitted'?('تم التسليم · '+arn(r.score)+' من '+arn(r.total)):r&&r.status==='started'?'بدأت ولم تُسلَّم':'لم تدخلي بعد';d.innerHTML='<b>امتحان '+grpLabel(gn)+'</b><small>'+arn(grpCount(gn))+' سؤالًا · '+st+'</small><button class="btn'+(r&&r.status==='submitted'?' lite':' gold')+'">'+(r&&r.status==='submitted'?'عرض النتيجة':'ابدئي الامتحان')+'</button>';d.querySelector('button').addEventListener('click',function(){location.href='group.html?g='+gn});gwrap.appendChild(d)})(g)}
+  }).catch(function(){msg.textContent='تعذر تحميل الحالة. حاولي مرة أخرى.';wrap.innerHTML='';gwrap.innerHTML=''});
+}
+show();
+</script></body></html>

@@ -1,0 +1,26 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>اختبار الوحدة | تنظيم العروض التخصصية</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body><header><b>اختبار الوحدة</b><span>تنظيم العروض التخصصية</span></header><main id="app"><div class="card">جارٍ التحميل...</div></main><footer>أ.د. إيمان جمال حافظ</footer><script src="common.js"></script><script>
+var app=document.getElementById('app'),sid=localStorage.getItem('sid'),u=Number(new URLSearchParams(location.search).get('u')),bank=[],qs=[],answers={},started=false;
+function key(){return 'unit_ans_'+sid+'_'+u}
+function shuffled(a,seed){a=a.slice();var x=(seed>>>0)||1;function rnd(){x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1)),v=a[i];a[i]=a[j];a[j]=v}return a}
+function safe(s){return esc(s)}
+function init(){
+  if(!sid){app.innerHTML='<div class="card"><p>سجّلي الدخول من صفحة دخول المقرر أولًا.</p><a href="units.html">العودة للاختبارات</a></div>';return}
+  if(!Number.isInteger(u)||u<1||u>28){app.innerHTML='<div class="card"><p>رقم الوحدة غير صحيح.</p><a href="units.html">العودة للاختبارات</a></div>';return}
+  Promise.all([fetch('bank.json').then(function(r){return r.json()}),rpc('unit_assessment_questions',{p_unit:u}),rpc('student_unit_status',{p_student:sid})]).then(function(a){
+    bank=a[0]||[];var ids=a[1]||[];var st=a[2]||[];
+    var row=st.find(function(x){return Number(x.unit_no)===u});
+    if(row&&row.status==='submitted'){done(row.score,row.total);return}
+    var by={};bank.forEach(function(q){by[q.id]=q});
+    qs=ids.map(function(id){return by[id]}).filter(Boolean);
+    if(!qs.length||qs.length!==ids.length)throw Error('no_questions');
+    qs=shuffled(qs,hash(sid+'|'+u));
+    if(row&&row.status==='started'){started=true;resume()}else intro();
+  }).catch(function(){app.innerHTML='<div class="card"><p class="msg">تعذر تحميل الاختبار. حاولي مرة أخرى.</p><a href="units.html">العودة للاختبارات</a></div>'})
+}
+function hash(s){var h=2166136261>>>0;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+function intro(){app.innerHTML='<div class="card"><h1>اختبار الوحدة '+arn(u)+'</h1><p>عدد الأسئلة: '+arn(qs.length)+'. تُسجَّل محاولة واحدة فقط، وتظهر الدرجة بعد التسليم.</p><button id="begin" class="btn gold">ابدئي الاختبار</button> <a href="units.html">العودة للاختبارات</a><div id="m" class="msg"></div></div>';document.getElementById('begin').onclick=function(){this.disabled=true;rpc('unit_assessment_start',{p_student:sid,p_unit:u}).then(function(r){if(r.status==='submitted'){done(r.score,r.total);return}started=true;resume()}).catch(function(){document.getElementById('m').textContent='تعذر بدء الاختبار. حاولي مرة أخرى.';document.getElementById('begin').disabled=false})}}
+function resume(){try{answers=JSON.parse(localStorage.getItem(key())||'{}')}catch(e){answers={}}var h='<div class="card"><h1>اختبار الوحدة '+arn(u)+'</h1><p>أجيبي عن الأسئلة ثم اضغطي «تسليم الاختبار».</p>';qs.forEach(function(q,i){h+='<div class="q"><div class="stem">'+arn(i+1)+') '+safe(q.q)+'</div>';q.o.forEach(function(o,j){h+='<label class="opt"><input type="radio" name="q'+i+'" '+' value="'+j+'"'+(answers[q.id]===j?' checked':'')+'>'+(q.k==='mc'?['أ','ب','ج','د'][j]+') ':'')+safe(o)+'</label>'});h+='</div>'});h+='<button class="btn gold" id="submit">تسليم الاختبار</button> <a href="units.html">العودة للاختبارات</a><div id="m" class="msg"></div></div>';app.innerHTML=h;Array.from(app.querySelectorAll('input[type=radio]')).forEach(function(el){el.onchange=function(){var i=Number(this.name.slice(1));pick(qs[i].id,Number(this.value))}});document.getElementById('submit').onclick=function(){if(Object.keys(answers).length<qs.length&&!confirm('بعض الأسئلة بلا إجابة. هل تريدين التسليم الآن؟'))return;if(!confirm('بعد التسليم لن يمكن إعادة المحاولة. هل تريدين التسليم؟'))return;var payload={};qs.forEach(function(q){payload[q.id]=answers[q.id]===undefined?-1:answers[q.id]});this.disabled=true;rpc('submit_unit_assessment',{p_student:sid,p_unit:u,p_answers:payload}).then(function(r){localStorage.removeItem(key());done(r.score,r.total)}).catch(function(){document.getElementById('m').textContent='تعذر حفظ الدرجة. تحققي من الاتصال ثم حاولي التسليم مرة أخرى.';document.getElementById('submit').disabled=false})}}
+function pick(id,j){answers[id]=j;localStorage.setItem(key(),JSON.stringify(answers))}
+function done(s,t){app.innerHTML='<div class="card"><h1>تم تسجيل نتيجة الوحدة '+arn(u)+'</h1><div class="big">'+arn(s)+' من '+arn(t)+'</div><p style="text-align:center">تم التسليم بنجاح.</p><a class="btn" href="units.html">العودة إلى الاختبارات</a></div>'}
+init();
+</script></body></html>
