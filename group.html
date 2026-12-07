@@ -32,7 +32,7 @@ function renderReview(r){var box=document.getElementById('rev');if(!box)return;v
   var gtxt=(given==null||given<0)?'لم تجيبي':(q.k==='mc'?L[given]+') '+(q.o&&q.o[given]!=null?q.o[given]:''):tf(given));
   var ctxt=(q.k==='mc')?L[corr]+') '+(q.o&&q.o[corr]!=null?q.o[corr]:''):tf(corr);
   h+='<div class="q"><div class="stem">'+arn(i+1)+') '+esc(q.q||it.q)+'</div>';
-  h+='<div class="opt '+(it.ok?'right':'wrong')+'">إجابتك: '+esc(gtxt)+' <b>('+(it.ok?'صحيحة':'خطأ')+')</b></div>';
+  h+='<div class="opt '+(it.ok?'right':'wrong')+'">إجابتك: '+esc(gtxt)+(q.k==='mc'?' <b>('+(it.ok?'صحيحة':'خطأ')+')</b>':'')+'</div>';
   if(SHOW_ANSWERS){h+='<div class="opt right">الإجابة الصحيحة: '+esc(ctxt)+'</div>';if(it.e)h+='<div class="expl">'+esc(it.e)+'</div>';}
   h+='</div>'});
  box.className='';box.innerHTML=h}
