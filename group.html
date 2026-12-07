@@ -28,8 +28,9 @@ function renderReview(r){var box=document.getElementById('rev');if(!box)return;v
  items.sort(function(a,b){var x=order[a.q]===undefined?999:order[a.q],y=order[b.q]===undefined?999:order[b.q];return x-y});
  var h='<h2 style="margin-top:20px">مراجعة الإجابات</h2><p>أجبتِ صحيحًا عن '+arn(ok)+' من '+arn(items.length)+'.</p>';
  items.forEach(function(it,i){var q=qby(it.q)||{},given=it.given,corr=it.correct;
-  var gtxt=(given==null||given<0)?'لم تجيبي':((q.k==='mc'?L[given]+') ':'')+(q.o&&q.o[given]!=null?q.o[given]:''));
-  var ctxt=(q.k==='mc'?L[corr]+') ':'')+(q.o&&q.o[corr]!=null?q.o[corr]:'');
+  var tf=function(j){var t=(q.o&&q.o[j]!=null)?q.o[j]:'';return 'العبارة '+(t==='صح'||t==='صحيحة'?'صحيحة':'خطأ')};
+  var gtxt=(given==null||given<0)?'لم تجيبي':(q.k==='mc'?L[given]+') '+(q.o&&q.o[given]!=null?q.o[given]:''):tf(given));
+  var ctxt=(q.k==='mc')?L[corr]+') '+(q.o&&q.o[corr]!=null?q.o[corr]:''):tf(corr);
   h+='<div class="q"><div class="stem">'+arn(i+1)+') '+esc(q.q||it.q)+'</div>';
   h+='<div class="opt '+(it.ok?'right':'wrong')+'">إجابتك: '+esc(gtxt)+' <b>('+(it.ok?'صحيحة':'خطأ')+')</b></div>';
   if(SHOW_ANSWERS){h+='<div class="opt right">الإجابة الصحيحة: '+esc(ctxt)+'</div>';if(it.e)h+='<div class="expl">'+esc(it.e)+'</div>';}
