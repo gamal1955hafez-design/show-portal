@@ -2,34 +2,92 @@
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة المتابعة</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="style.css">
+<style>.badge{display:inline-block;font-weight:700;border-radius:8px;padding:1px 8px;font-size:14px}.badge.ok{background:#e6f4ec;color:#1a6b3c}.badge.bad{background:#fbeaea;color:#a02020}.qd{font-size:15px}.detail h3{margin:14px 0 6px;color:#14234a}.detail .who{color:#4a5260;font-size:14px;margin-bottom:6px}</style></head><body>
 <header><b>لوحة متابعة الطالبات</b><span>تنظيم العروض التخصصية</span></header>
 <main id="app" class="wide"><div class="card">جارٍ التحميل...</div></main>
 <footer>أ.د. إيمان جمال حافظ</footer>
 <script src="common.js"></script>
 <script>
-var app=document.getElementById('app'),pw=null,rows=[];
+var app=document.getElementById('app'),pw=null,Q={},unitRows=[],unitNo=1,groupNo=1,detailCache={};
 function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return null}}
-function init(){pw=ss('pw');if(pw)load();else login()}
-function login(msg){app.innerHTML='<div class="card"><h1>دخول المشرفة</h1><form id="f"><label>كلمة السر</label><input id="p" type="password"><button class="btn" type="submit">دخول</button><div class="msg" id="m">'+(msg||'')+'</div></form></div>';document.getElementById('f').onsubmit=function(e){e.preventDefault();pw=document.getElementById('p').value;load()}}
-function load(){if(document.getElementById('unitSelect'))return loadUnit();loadCourse()}
-function loadCourse(){rpc('admin_list',{p_pass:pw}).then(function(r){rows=r;ss('pw',pw);if(document.getElementById('panel')&&document.getElementById('panel').innerHTML)loadCourseData();else show()}).catch(function(e){ss('pw',null);login(/denied/.test(e.message)?'كلمة السر غير صحيحة.':'تعذر الاتصال.')})}
 function fmt(t){if(!t)return '—';var d=new Date(t);return d.toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})}
-function show(){
-  app.innerHTML='<div class="card"><h2>متابعة الاختبارات</h2><button class="btn" id="unitsTab">اختبارات الوحدات</button> <button class="btn lite" id="courseTab">الامتحان العام</button> <button class="btn lite" onclick="ss(\'pw\',null);login()">خروج</button><div id="panel"></div></div>';
-  document.getElementById('unitsTab').onclick=showUnits;document.getElementById('courseTab').onclick=showCourse;showUnits();
+function init(){
+  fetch('bank.json').then(function(r){return r.json()}).then(function(b){b.forEach(function(q){Q[q.id]=q})}).catch(function(){});
+  pw=ss('pw');if(pw)load();else login();
 }
-function showCourse(){loadCourse()}
-function loadCourseData(){var taken=rows.filter(function(r){return r.score!=null}).length;var p=document.getElementById('panel');p.innerHTML='<h2>الامتحان العام</h2><p>عدد الطالبات اللاتي دخلن: <b>'+arn(rows.length)+'</b> · أدّين الامتحان: <b>'+arn(taken)+'</b></p><input type="text" id="q" placeholder="بحث بالاسم"><button class="btn" onclick="csv()">تنزيل CSV</button> <button class="btn lite" onclick="load()">تحديث</button><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الاسم</th><th>أول دخول</th><th>آخر دخول</th><th>مرات الدخول</th><th>الدرجة</th><th>وقت التسليم</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>';document.getElementById('q').oninput=draw;draw()}
-function draw(){var q=(document.getElementById('q')||{value:''}).value.trim().toLowerCase(),h='';rows.forEach(function(r,i){if(q&&r.name.toLowerCase().indexOf(q)<0)return;h+='<tr><td>'+arn(i+1)+'</td><td>'+esc(r.name)+'</td><td>'+fmt(r.entered_at)+'</td><td>'+fmt(r.last_seen)+'</td><td>'+arn(r.visits)+'</td><td>'+(r.score==null?'لم تؤدِّ':arn(r.score)+' من '+arn(r.total))+'</td><td>'+fmt(r.taken_at)+'</td><td>'+(r.score==null?'':'<button class="btn lite" style="margin:0;padding:3px 10px" onclick="reset(\''+r.id+'\')">إعادة المحاولة</button>')+'</td></tr>'});document.getElementById('tb').innerHTML=h||'<tr><td colspan="8">لا توجد بيانات بعد.</td></tr>'}
-function showUnits(){var p=document.getElementById('panel');p.innerHTML='<h2>نتائج كل وحدة</h2><label>اختاري الوحدة</label><select id="unitSelect" style="font:inherit;padding:8px;border-radius:8px">'+Array.from({length:28},function(_,i){return '<option value="'+(i+1)+'">الوحدة '+arn(i+1)+'</option>'}).join('')+'</select> <button class="btn lite" id="refreshUnit">تحديث</button> <button class="btn" id="unitCsv">تنزيل CSV للوحدة</button><div id="unitSummary"></div><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الطالبة</th><th>الحالة</th><th>الدرجة</th><th>وقت التسليم</th></tr></thead><tbody id="unitBody"></tbody></table></div>';document.getElementById('unitSelect').onchange=loadUnit;document.getElementById('refreshUnit').onclick=loadUnit;document.getElementById('unitCsv').onclick=unitCsv;loadUnit()}
-var unitRows=[],unitNo=1;function loadUnit(){unitNo=Number(document.getElementById('unitSelect').value);document.getElementById('unitBody').innerHTML='<tr><td colspan="5">جارٍ التحميل...</td></tr>';rpc('admin_unit_list',{p_pass:pw,p_unit:unitNo}).then(function(r){unitRows=r.students||[];var c=r.counts||{},status={not_entered:'لم تدخل',started:'بدأت ولم تسلّم',submitted:'سلّمت'};document.getElementById('unitSummary').innerHTML='<p>الوحدة '+arn(unitNo)+' · لم تدخل: <b>'+arn(c.not_entered||0)+'</b> · بدأت ولم تسلّم: <b>'+arn(c.started||0)+'</b> · سلّمت: <b>'+arn(c.submitted||0)+'</b></p>';document.getElementById('unitBody').innerHTML=unitRows.map(function(x,i){return '<tr><td>'+arn(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+status[x.status]+'</td><td>'+(x.status==='submitted'?arn(x.score)+' من '+arn(x.total):'—')+'</td><td>'+fmt(x.submitted_at)+'</td></tr>'}).join('')||'<tr><td colspan="5">لا توجد طالبات مسجلات.</td></tr>'}).catch(function(e){ss('pw',null);login(/denied/.test(e.message)?'كلمة السر غير صحيحة.':'تعذر تحميل نتائج الوحدة.')})}
+function login(msg){app.innerHTML='<div class="card"><h1>دخول المشرفة</h1><form id="f"><label>كلمة السر</label><input id="p" type="password"><button class="btn" type="submit">دخول</button><div class="msg" id="m">'+(msg||'')+'</div></form></div>';document.getElementById('f').onsubmit=function(e){e.preventDefault();pw=document.getElementById('p').value;load()}}
+function load(){ss('pw',pw);show()}
+function show(){
+  app.innerHTML='<div class="card"><h2>متابعة الاختبارات</h2><button class="btn" id="unitsTab">اختبارات الوحدات</button> <button class="btn lite" id="groupsTab">الامتحانات الشاملة</button> <button class="btn lite" id="out">خروج</button><div id="panel"></div></div>';
+  document.getElementById('unitsTab').onclick=showUnits;
+  document.getElementById('groupsTab').onclick=showGroups;
+  document.getElementById('out').onclick=function(){ss('pw',null);pw=null;login()};
+  showUnits();
+}
+function arn(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
+function grpLabel(g){return g<6?('الوحدات '+arn((g-1)*5+1)+'–'+arn(g*5)):'الوحدات ٢٦–٢٨'}
+/* ---------- units ---------- */
+function showUnits(){
+  var p=document.getElementById('panel');
+  p.innerHTML='<h2>نتائج كل وحدة</h2><label>اختاري الوحدة</label><select id="unitSelect" style="font:inherit;padding:8px;border-radius:8px">'+Array.from({length:28},function(_,i){return '<option value="'+(i+1)+'">الوحدة '+arn(i+1)+'</option>'}).join('')+'</select> <button class="btn lite" id="refreshUnit">تحديث</button> <button class="btn" id="unitCsv">تنزيل CSV للوحدة</button><div id="unitSummary"></div><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الطالبة</th><th>الحالة</th><th>الدرجة</th><th>وقت التسليم</th><th>الأسئلة</th></tr></thead><tbody id="unitBody"></tbody></table></div><div id="unitDetail" class="detail"></div>';
+  document.getElementById('unitSelect').onchange=loadUnit;
+  document.getElementById('refreshUnit').onclick=loadUnit;
+  document.getElementById('unitCsv').onclick=unitCsv;
+  loadUnit();
+}
+function loadUnit(){
+  unitNo=Number(document.getElementById('unitSelect').value);
+  document.getElementById('unitBody').innerHTML='<tr><td colspan="6">جارٍ التحميل...</td></tr>';
+  document.getElementById('unitDetail').innerHTML='';
+  rpc('admin_unit_list',{p_pass:pw,p_unit:unitNo}).then(function(r){
+    unitRows=r.students||[];var c=r.counts||{},status={not_entered:'لم تدخل',started:'بدأت ولم تسلّم',submitted:'سلّمت'};
+    document.getElementById('unitSummary').innerHTML='<p>الوحدة '+arn(unitNo)+' · لم تدخل: <b>'+arn(c.not_entered||0)+'</b> · بدأت ولم تسلّم: <b>'+arn(c.started||0)+'</b> · سلّمت: <b>'+arn(c.submitted||0)+'</b></p>';
+    document.getElementById('unitBody').innerHTML=unitRows.map(function(x,i){
+      return '<tr><td>'+arn(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+status[x.status]+'</td><td>'+(x.status==='submitted'?arn(x.score)+' من '+arn(x.total):'—')+'</td><td>'+fmt(x.submitted_at)+'</td><td>'+(x.status==='submitted'?'<button class="btn lite" style="margin:0;padding:3px 10px" data-stu="'+x.id+'">الأسئلة</button>':'')+'</td></tr>'}).join('')||'<tr><td colspan="6">لا توجد طالبات مسجلات.</td></tr>';
+    Array.from(document.querySelectorAll('#unitBody button[data-stu]')).forEach(function(b){b.onclick=function(){showUnitDetail(this.dataset.stu)}});
+  }).catch(function(e){ss('pw',null);pw=null;login(/denied/.test(e.message)?'كلمة السر غير صحيحة.':'تعذر تحميل نتائج الوحدة.')});
+}
+function showUnitDetail(stu){
+  var box=document.getElementById('unitDetail');
+  box.innerHTML='<p>جارٍ تحميل الأسئلة...</p>';
+  var key='unit:'+unitNo;
+  var go=function(data){var row=(data||[]).filter(function(x){return x.student_id===stu})[0];if(!row){box.innerHTML='<p class="msg">لا توجد تفاصيل لهذه المحاولة.</p>';return}box.innerHTML=detailHTML(row,'الوحدة '+arn(unitNo))};
+  if(detailCache[key])return go(detailCache[key]);
+  rpc('admin_questions',{p_pass:pw,p_kind:'unit',p_no:unitNo}).then(function(d){detailCache[key]=d;go(d)}).catch(function(){box.innerHTML='<p class="msg">تعذر تحميل تفاصيل الأسئلة.</p>'});
+}
+function detailHTML(row,label){
+  var items=row.items||[],ok=items.filter(function(x){return x.ok}).length;
+  var h='<h3>أسئلة '+label+' · '+esc(row.name)+'</h3><div class="who">الدرجة: '+arn(row.score)+' من '+arn(row.total)+' · أجابت صحيحًا عن '+arn(ok)+' من '+arn(items.length)+' · التسليم: '+fmt(row.submitted_at)+'</div>';
+  h+='<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>السؤال</th><th>إجابتها</th><th>الإجابة الصحيحة</th><th>النتيجة</th></tr></thead><tbody>';
+  items.forEach(function(it,i){
+    var q=Q[it.q]||{},given=it.given,corr=it.correct;
+    var gtxt=(given===undefined||given===null||given<0)?'لم تجب':((q.k==='mc'?['أ','ب','ج','د'][given]+') ':'')+(q.o&&q.o[given]!=null?q.o[given]:''));
+    var ctxt=(q.k==='mc'?['أ','ب','ج','د'][corr]+') ':'')+(q.o&&q.o[corr]!=null?q.o[corr]:'');
+    h+='<tr><td>'+arn(i+1)+'</td><td class="qd">'+esc(q.q||it.q)+'</td><td class="qd">'+esc(gtxt)+'</td><td class="qd">'+esc(ctxt)+'</td><td><span class="badge '+(it.ok?'ok':'bad')+'">'+(it.ok?'صحيحة ✓':'خطأ ✗')+'</span></td></tr>';
+  });
+  h+='</tbody></table></div>';
+  return h;
+}
 function unitCsv(){var l=['الاسم,الحالة,الدرجة,من,وقت التسليم'],labels={not_entered:'لم تدخل',started:'بدأت ولم تسلّم',submitted:'سلّمت'};unitRows.forEach(function(x){l.push([x.name,labels[x.status],x.score==null?'':x.score,x.total==null?'':x.total,x.submitted_at||''].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(','))});var b=new Blob(['\ufeff'+l.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='unit-'+unitNo+'-students.csv';a.click()}
-function reset(id){if(!confirm('سيُحذف الدرجة المسجلة ويُسمح للطالبة بمحاولة جديدة. متأكدة؟'))return;rpc('admin_reset_mark',{p_pass:pw,p_student:id}).then(loadCourse)}
-function csv(){
-  var l=['الاسم,أول دخول,آخر دخول,مرات الدخول,الدرجة,من,وقت التسليم'];
-  rows.forEach(function(r){l.push([r.name,r.entered_at,r.last_seen,r.visits,r.score==null?'':r.score,r.total==null?'':r.total,r.taken_at||''].map(function(x){return '"'+String(x).replace(/"/g,'""')+'"'}).join(','))});
-  var b=new Blob(['\ufeff'+l.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='students.csv';a.click();
+/* ---------- groups ---------- */
+function showGroups(){
+  var p=document.getElementById('panel');
+  p.innerHTML='<h2>الامتحانات الشاملة</h2><label>اختاري المجموعة</label><select id="groupSelect" style="font:inherit;padding:8px;border-radius:8px">'+Array.from({length:6},function(_,i){return '<option value="'+(i+1)+'">'+grpLabel(i+1)+'</option>'}).join('')+'</select> <button class="btn lite" id="refreshGroup">تحديث</button><div id="groupSummary"></div><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الطالبة</th><th>الدرجة</th><th>وقت التسليم</th><th>الأسئلة</th></tr></thead><tbody id="groupBody"></tbody></table></div><div id="groupDetail" class="detail"></div>';
+  document.getElementById('groupSelect').onchange=loadGroup;
+  document.getElementById('refreshGroup').onclick=loadGroup;
+  loadGroup();
+}
+function loadGroup(){
+  groupNo=Number(document.getElementById('groupSelect').value);
+  document.getElementById('groupBody').innerHTML='<tr><td colspan="5">جارٍ التحميل...</td></tr>';
+  document.getElementById('groupDetail').innerHTML='';
+  rpc('admin_questions',{p_pass:pw,p_kind:'group',p_no:groupNo}).then(function(d){
+    var rows=d||[];
+    document.getElementById('groupSummary').innerHTML='<p>'+grpLabel(groupNo)+' · عدد من سلّمن: <b>'+arn(rows.length)+'</b></p>';
+    document.getElementById('groupBody').innerHTML=rows.map(function(x,i){return '<tr><td>'+arn(i+1)+'</td><td>'+esc(x.name)+'</td><td>'+arn(x.score)+' من '+arn(x.total)+'</td><td>'+fmt(x.submitted_at)+'</td><td><button class="btn lite" style="margin:0;padding:3px 10px" data-stu="'+x.student_id+'">الأسئلة</button></td></tr>'}).join('')||'<tr><td colspan="5">لا توجد محاولات مسلَّمة بعد.</td></tr>';
+    Array.from(document.querySelectorAll('#groupBody button[data-stu]')).forEach(function(b){b.onclick=function(){var stu=this.dataset.stu,row=rows.filter(function(x){return x.student_id===stu})[0];document.getElementById('groupDetail').innerHTML=row?detailHTML(row,grpLabel(groupNo)):'';document.getElementById('groupDetail').scrollIntoView({behavior:'smooth'})}});
+  }).catch(function(e){if(/denied/.test(e.message)){ss('pw',null);pw=null;login('كلمة السر غير صحيحة.')}else{document.getElementById('groupBody').innerHTML='<tr><td colspan="5" class="msg">تعذر التحميل.</td></tr>'}});
 }
 init();
 </script></body></html>
