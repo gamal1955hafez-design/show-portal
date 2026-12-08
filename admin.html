@@ -95,7 +95,7 @@ function loadGroup(){
 var paRows=[];
 function showPA(){
   var p=document.getElementById('panel');
-  p.innerHTML='<h2>تطبيقات عملية في مجال التخصص (١)</h2><p style="color:#4a5260;font-size:15px">كل محاولة في امتحان المقرر: الاسم، وعدد الأسئلة التي أجابت عنها، والدرجة من ٢٥.</p><button class="btn lite" id="paRefresh">تحديث</button> <button class="btn" id="paCsv">تنزيل CSV</button><div id="paSummary"></div><h3 style="color:#14234a">ملخص لكل طالبة</h3><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الطالبة</th><th>المحاولات</th><th>الأسئلة المجابة</th><th>آخر درجة</th><th>أفضل درجة</th><th>الحالة</th><th>آخر وقت</th></tr></thead><tbody id="paBody"></tbody></table></div><h3 style="color:#14234a;margin-top:22px">كل المحاولات</h3><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الطالبة</th><th>الأسئلة المجابة</th><th>الدرجة</th><th>من</th><th>الحالة</th><th>الوقت</th></tr></thead><tbody id="paAll"></tbody></table></div>';
+  p.innerHTML='<h2>تطبيقات عملية في مجال التخصص (١)</h2><p style="color:#4a5260;font-size:15px">كل محاولة في امتحان المقرر: الاسم، وعدد الأسئلة التي أجابت عنها، والدرجة من ٢٥.</p><button class="btn lite" id="paRefresh">تحديث</button> <button class="btn" id="paCsv">تنزيل CSV</button><div id="paSummary"></div><h3 style="color:#14234a">ملخص لكل طالبة</h3><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الطالبة</th><th>المحاولات</th><th>الأسئلة المجابة</th><th>آخر درجة</th><th>أفضل درجة</th><th>الحالة</th><th>آخر وقت</th></tr></thead><tbody id="paBody"></tbody></table></div><h3 style="color:#14234a;margin-top:22px">كل المحاولات</h3><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>الطالبة</th><th>الأسئلة المجابة</th><th>الدرجة</th><th>الحالة</th><th>الوقت</th></tr></thead><tbody id="paAll"></tbody></table></div>';
   document.getElementById('paRefresh').onclick=loadPA;
   document.getElementById('paCsv').onclick=paCsv;
   loadPA();
@@ -120,8 +120,8 @@ function renderPA(){
     return '<tr><td>'+arn(i+1)+'</td><td>'+esc(k)+'</td><td>'+arn(list.length)+'</td><td>'+(latest.answered==null?'—':arn(latest.answered))+'</td><td>'+(ok?arn(latest.score)+' من '+arn(latest.total):'—')+'</td><td>'+(best==null?'—':arn(best))+'</td><td><span class="badge '+(ok?'ok':'bad')+'">'+(ok?'سلّمت':'بدأت ولم تسلّم')+'</span></td><td>'+fmt(latest.submitted||latest.started)+'</td></tr>';
   }).join('')||'<tr><td colspan="8">لا توجد محاولات بعد.</td></tr>';
   document.getElementById('paAll').innerHTML=rows.map(function(x,i){
-    return '<tr><td>'+arn(i+1)+'</td><td>'+esc(x.student)+'</td><td>'+(x.answered==null?'—':arn(x.answered))+'</td><td>'+(x.submitted?arn(x.score)+' من '+arn(x.total):'—')+'</td><td>'+(x.submitted?arn(x.total):'—')+'</td><td><span class="badge '+(x.submitted?'ok':'bad')+'">'+(x.submitted?'سلّمت':'بدأت ولم تسلّم')+'</span></td><td>'+fmt(x.submitted||x.started)+'</td></tr>';
-  }).join('')||'<tr><td colspan="7">لا توجد محاولات بعد.</td></tr>';
+    return '<tr><td>'+arn(i+1)+'</td><td>'+esc(x.student)+'</td><td>'+(x.answered==null?'—':arn(x.answered))+'</td><td>'+(x.submitted?arn(x.score)+' من '+arn(x.total):'—')+'</td><td><span class="badge '+(x.submitted?'ok':'bad')+'">'+(x.submitted?'سلّمت':'بدأت ولم تسلّم')+'</span></td><td>'+fmt(x.submitted||x.started)+'</td></tr>';
+  }).join('')||'<tr><td colspan="6">لا توجد محاولات بعد.</td></tr>';
 }
 function paCsv(){
   var l=['الاسم,الأسئلة المجابة,الدرجة,من,الحالة,البداية,التسليم'];
