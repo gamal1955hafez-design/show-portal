@@ -5,10 +5,10 @@
 <header><b>تنظيم العروض التخصصية</b><span>كلية علوم الرياضة · جامعة طنطا</span></header>
 <main><div class="card">
 <h1>مرحبًا بكِ</h1>
-<p>اكتبي اسمك الثلاثي ثم اضغطي «دخول» للانتقال إلى المقرر.</p>
+<p>اكتبي اسمك الثلاثي ثم اضغطي «دخول» للانتقال إلى صفحة الاختبارات.</p>
 <form id="f"><label for="n">الاسم</label><input id="n" type="text" autocomplete="name" maxlength="120" placeholder="الاسم الثلاثي">
 <button class="btn" id="go" type="submit">دخول</button><div class="msg" id="m"></div></form>
-<p><a href="units.html">اختبارات الوحدات والامتحانات الشاملة</a></p>
+<p>بعد الدخول تنتقلين مباشرة إلى صفحة الاختبارات. ولمن تريد محتوى المقرر: <a href="https://gamal1955hafez-design.github.io/show-organization/" id="courseLink">الدروس والفيديوهات والإنفوجرافيك</a>.</p>
 </div></main>
 <footer>أ.د. إيمان جمال حافظ</footer>
 <script src="common.js"></script>
@@ -18,6 +18,6 @@ f.onsubmit=function(e){e.preventDefault();var v=document.getElementById('n').val
  if(v.split(' ').length<2||v.length<5){m.textContent='من فضلك اكتبي الاسم كاملًا (اسمين على الأقل).';return}
  go.disabled=true;m.className='msg ok';m.textContent='جارٍ الدخول...';
  rpc('register',{p_name:v,p_seat:null}).then(function(id){try{localStorage.setItem('sid',id);localStorage.setItem('sname',v)}catch(e){}
-   location.replace(COURSE_URL);
+   location.replace('units.html');
  }).catch(function(){go.disabled=false;m.className='msg';m.textContent='تعذر الاتصال. حاولي مرة أخرى بعد قليل.'});};
 </script></body></html>
